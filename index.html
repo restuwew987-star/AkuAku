@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kevn Prompters</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #070709;
+            --glass-bg: rgba(20, 20, 25, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.04);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(255, 215, 0, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 40%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        .gold-3d-text {
+            background: linear-gradient(to bottom, #FFF7A8 0%, #FFD700 30%, #B8860B 70%, #8B6508 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 
+                0px 1px 0px #a67c00, 0px 2px 0px #8f6a00, 0px 3px 0px #7a5a00,
+                0px 4px 10px rgba(0, 0, 0, 0.9), 0px 8px 15px rgba(255, 215, 0, 0.15);
+            letter-spacing: -0.5px;
+            font-weight: 900;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8);
+            border-radius: 32px;
+        }
+
+        .input-dark {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid rgba(255,255,255,0.05);
+            color: white;
+            transition: all 0.2s;
+        }
+        .input-dark:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 15px rgba(59,130,246,0.2);
+        }
+
+        .btn-action-3d {
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            border-radius: 18px;
+            box-shadow: 0 6px 0 #1e3a8a, 0 10px 15px rgba(0,0,0,0.4), inset 0 2px 1px rgba(255,255,255,0.2);
+            transition: all 0.1s ease;
+        }
+        .btn-action-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #1e3a8a, 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+        .btn-action-3d:disabled {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            box-shadow: 0 6px 0 #0f172a;
+            cursor: not-allowed;
+            transform: none;
+            color: #94a3b8;
+        }
+
+        @keyframes true-3d-spin {
+            0% { transform: perspective(500px) rotateX(10deg) rotateY(0deg) translateY(0px); text-shadow: -5px 15px 10px rgba(0,0,0,0.5); }
+            25% { transform: perspective(500px) rotateX(-10deg) rotateY(15deg) translateY(-10px) scale(1.05); text-shadow: -10px 20px 15px rgba(0,0,0,0.4); }
+            50% { transform: perspective(500px) rotateX(10deg) rotateY(0deg) translateY(0px); text-shadow: -5px 15px 10px rgba(0,0,0,0.5); }
+            75% { transform: perspective(500px) rotateX(-10deg) rotateY(-15deg) translateY(-10px) scale(1.05); text-shadow: 10px 20px 15px rgba(0,0,0,0.4); }
+            100% { transform: perspective(500px) rotateX(10deg) rotateY(0deg) translateY(0px); text-shadow: -5px 15px 10px rgba(0,0,0,0.5); }
+        }
+        .emoji-true-3d { display: inline-block; animation: true-3d-spin 4s infinite cubic-bezier(0.4, 0, 0.6, 1); transform-style: preserve-3d; }
+
+        .upload-dashed { border: 2px dashed rgba(255, 215, 0, 0.15); background: rgba(0, 0, 0, 0.3); }
+        
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+
+        @keyframes slideDown {
+            0% { transform: translate(-50%, -100%); opacity: 0; }
+            10% { transform: translate(-50%, 20px); opacity: 1; }
+            90% { transform: translate(-50%, 20px); opacity: 1; }
+            100% { transform: translate(-50%, -100%); opacity: 0; }
+        }
+        .notif-toast { animation: slideDown 3s forwards ease-in-out; }
+
+        .prompt-font {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 lg:p-8">
+
+    <main class="w-full max-w-md mx-auto mt-2 sm:mt-6 pb-12 relative">
+        
+        <header class="flex justify-between items-center mb-5 px-2 select-none">
+            <div onclick="handleSecretClick()" class="cursor-pointer active:scale-95 transition-transform">
+                <h1 class="text-[28px] gold-3d-text pb-1">Kevn Prompters</h1>
+                <p class="text-[9px] text-gray-500 font-bold tracking-[0.2em] uppercase ml-1">Advanced AI Vision</p>
+            </div>
+            
+            <div class="flex flex-col items-end gap-1">
+                <div class="flex items-center gap-1.5 px-3 py-1 bg-green-950/40 border border-green-500/20 rounded-full">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="text-[9px] font-bold text-green-400 tracking-wider">SYSTEM OK</span>
+                </div>
+                <div id="userBadge" class="hidden text-[10px] font-medium text-gray-400 bg-black/50 px-2 py-0.5 rounded border border-gray-800">
+                    <i class="fa-solid fa-user-astronaut text-xs mr-1 text-blue-400"></i> <span id="displayUsername" class="font-bold">User</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="glass-panel p-5 relative z-10 flex flex-col gap-4 min-h-[420px]">
+            
+            <div id="loginLayer" class="flex flex-col items-center justify-center py-8 h-full">
+                <div class="text-[70px] mb-4 emoji-true-3d">👋</div>
+                <h2 class="text-2xl font-bold text-white mb-2 tracking-tight">Kenalan dulu, yuk!</h2>
+                <p class="text-[12px] font-light text-gray-400 text-center mb-6 px-4">
+                    Ketik nama panggilan lo di bawah. Nama ini buat ngunci jatah <span class="text-yellow-400 font-bold">2x generate gratis</span> tiap hari. Biar adil bosku!
+                </p>
+                
+                <input type="text" id="usernameInput" placeholder="Nama lo siapa ngab..." class="input-dark w-full px-5 py-3.5 rounded-2xl mb-5 text-center font-bold tracking-wider text-lg" maxlength="15">
+                <button onclick="registerUser()" class="btn-action-3d w-full text-white font-bold py-4 text-[15px] tracking-wide">
+                    GAS MASUK <i class="fa-solid fa-rocket ml-1"></i>
+                </button>
+            </div>
+
+            <div id="appLayer" class="hidden flex-col gap-4">
+                <div class="flex justify-center">
+                    <div class="bg-black/50 px-4 py-2 rounded-full border border-gray-800 shadow-inner flex items-center gap-2">
+                        <i class="fa-solid fa-fire text-orange-500 text-xs animate-pulse"></i>
+                        <span class="text-[11px] font-bold text-gray-400 tracking-wide">JATAH HARI INI: <span id="limitText" class="text-white font-black text-[12px]">2/2</span></span>
+                    </div>
+                </div>
+
+                <input type="file" id="imageInput" accept="image/*" class="hidden">
+
+                <div id="uploadView" class="w-full upload-dashed rounded-[28px] p-8 flex flex-col items-center justify-center cursor-pointer min-h-[220px]" onclick="document.getElementById('imageInput').click()">
+                    <div class="text-6xl mb-5 emoji-true-3d">📸</div>
+                    <h2 class="text-base font-bold text-gray-200 mb-1">Masukin Foto Ke Sini</h2>
+                    <p class="text-[11px] font-medium text-gray-500 text-center">Tap area ini buat milih gambar. Sistem akan mengompres otomatis biar gak lag.</p>
+                </div>
+
+                <div id="previewView" class="hidden relative w-full flex flex-col items-center">
+                    <div class="relative w-full aspect-[4/3] rounded-[28px] overflow-hidden shadow-2xl border border-gray-700/60">
+                        <img id="imagePreview" class="w-full h-full object-cover" src="" alt="Preview">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                        
+                        <button onclick="resetUpload()" class="absolute top-4 right-4 bg-black/60 backdrop-blur text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-red-500 border border-white/20 transition-colors shadow-lg active:scale-90">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="generateArea" class="w-full hidden mt-1">
+                    <button id="generateBtn" onclick="generatePrompt()" class="btn-action-3d w-full text-white font-bold py-4 px-6 text-[15px] flex items-center justify-center gap-2 tracking-wider">
+                        <i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i> 
+                        UBAH JADI PROMPT
+                    </button>
+                </div>
+
+                <div id="providerArea" class="w-full hidden bg-black/40 rounded-3xl p-4 border border-gray-800/80 mt-1 relative overflow-hidden">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-blue-600 rounded-full mix-blend-multiply filter blur-[80px] opacity-20 pointer-events-none"></div>
+
+                    <div id="loadingState" class="hidden flex flex-col items-center py-8 z-10 relative">
+                        <i class="fa-brands fa-searchengin text-blue-400 text-4xl mb-4 animate-bounce"></i>
+                        <h3 class="text-[13px] font-bold text-white mb-1">AI Lagi Mikir Keras...</h3>
+                        <p class="text-[10px] font-medium text-gray-400 text-center px-4">Lagi ngeracik prompt dewa ala iPhone 17 Pro Max.</p>
+                    </div>
+
+                    <div id="resultState" class="hidden flex flex-col z-10 relative">
+                        <div class="flex justify-between items-center mb-2 px-1">
+                            <h3 class="text-[10px] font-bold text-green-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle"></i> Beres Bosku!
+                            </h3>
+                        </div>
+                        
+                        <div class="bg-[#09090b] border border-gray-700/80 p-4 rounded-2xl mb-4 shadow-inner relative">
+                            <!-- whitespace-pre-wrap biar spasi/enter nya bener persis kayak contohmu -->
+                            <p id="promptResult" class="prompt-font text-gray-200 text-[13px] h-40 overflow-y-auto pr-3 whitespace-pre-wrap selection:bg-blue-500/40"></p>
+                        </div>
+
+                        <button onclick="copyPrompt()" class="btn-action-3d w-full text-white font-bold py-4 text-[14px] flex items-center justify-center gap-2 tracking-wide">
+                            <i class="fa-regular fa-copy text-lg"></i> SALIN SEMUA TEKS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SECRET ADMIN PANEL -->
+    <div id="secretAdminPanel" class="fixed inset-0 bg-black/95 backdrop-blur-lg z-[200] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div id="adminAuthLayer" class="bg-[#0a0a0c] border border-gray-800 p-8 rounded-[32px] w-[85%] max-w-xs shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center">
+            <div class="w-16 h-16 bg-gray-900 rounded-full flex items-center justify-center mb-4 border border-gray-800">
+                <i class="fa-solid fa-user-secret text-2xl text-gray-500"></i>
+            </div>
+            <h2 class="text-white font-bold text-lg mb-1">Akses Bos</h2>
+            <p class="text-[10px] text-gray-500 mb-5">Masukin PIN rahasia (1122).</p>
+            
+            <input type="password" id="adminPasswordInput" placeholder="****" class="input-dark w-full px-4 py-3 rounded-2xl text-center tracking-[1em] font-black text-xl mb-6" inputmode="numeric" maxlength="4">
+            
+            <div class="flex gap-3 w-full">
+                <button onclick="closeAdminPanel()" class="flex-1 bg-gray-900 hover:bg-gray-800 text-gray-400 py-3 rounded-xl text-xs font-bold transition">CABUT</button>
+                <button onclick="verifyAdmin()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl text-xs font-bold transition shadow-[0_0_15px_rgba(37,99,235,0.4)]">MASUK</button>
+            </div>
+        </div>
+
+        <div id="adminControlLayer" class="bg-[#0a0a0c] border border-blue-900/50 p-6 rounded-[32px] w-[90%] max-w-sm shadow-[0_0_60px_rgba(59,130,246,0.1)] hidden flex flex-col relative overflow-hidden">
+            <div class="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            
+            <div class="flex justify-between items-center mb-6 border-b border-gray-800/50 pb-4 relative z-10">
+                <h2 class="text-blue-500 font-black tracking-widest text-sm"><i class="fa-solid fa-sliders text-xs mr-2"></i> KEVN DASHBOARD</h2>
+                <button onclick="closeAdminPanel()" class="text-gray-500 hover:text-white bg-gray-900 w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="flex flex-col gap-3 relative z-10">
+                <button onclick="resetLimitLokal()" class="w-full bg-blue-950/50 hover:bg-blue-900 text-blue-400 font-bold py-3.5 rounded-2xl border border-blue-900/50 text-[11px] tracking-widest transition">
+                    <i class="fa-solid fa-battery-full mr-1"></i> RESET JATAH SAYA (PENUH LAGI)
+                </button>
+                <button onclick="setUnlimitedLimit()" class="w-full bg-purple-950/50 hover:bg-purple-900 text-purple-400 font-bold py-3.5 rounded-2xl border border-purple-900/50 text-[11px] tracking-widest transition">
+                    <i class="fa-solid fa-infinity mr-1"></i> JATAH UNLIMITED (MODE BOS)
+                </button>
+                <button onclick="clearIdentity()" class="w-full bg-gray-900 hover:bg-gray-800 text-gray-400 font-bold py-3.5 rounded-2xl border border-gray-800 text-[11px] tracking-widest transition mt-3">
+                    <i class="fa-solid fa-trash mr-1"></i> LOGOUT & HAPUS AKUNKU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // PENGATURAN API KEY DAN AUTO-SWITCH MODEL (ANTI ERROR VERCEL)
+        // =========================================================================
+        const apiKey = ""; // BIARKAN INI KOSONG (Syarat agar web jalan di Canvas)
+        const myVercelKey = "AIzaSyD0RTm4uZXoyFCBROntPQlU8V8IWEdZjE8"; // API KEY PUNYAMU YANG ASLI
+        
+        // Logika Otomatis:
+        // Kalau di Vercel, dia bakal pake 'myVercelKey' dan model 'gemini-1.5-flash'
+        // Kalau di Canvas, dia pake kunci sistem dan model preview
+        const activeKey = apiKey || myVercelKey;
+        const activeModel = apiKey ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
+        // =========================================================================
+
+        let base64Image = "";
+        const loginLayer = document.getElementById('loginLayer');
+        const appLayer = document.getElementById('appLayer');
+        const userBadge = document.getElementById('userBadge');
+        
+        function initApp() {
+            const savedName = localStorage.getItem('kevn_username');
+            if(savedName) {
+                loginLayer.classList.add('hidden');
+                appLayer.classList.remove('hidden');
+                appLayer.classList.add('flex');
+                userBadge.classList.remove('hidden');
+                document.getElementById('displayUsername').innerText = savedName;
+                checkDailyLimit();
+            }
+        }
+
+        function registerUser() {
+            const nameInput = document.getElementById('usernameInput').value.trim();
+            if(nameInput.length < 2) return customToast("Kasih nama dikit dong, minimal 2 huruf!", "error");
+            
+            localStorage.setItem('kevn_username', nameInput);
+            
+            if(!localStorage.getItem('kevn_usage_count') || localStorage.getItem('kevn_last_date') !== new Date().toLocaleDateString('id-ID')) {
+                localStorage.setItem('kevn_usage_count', '0');
+                localStorage.setItem('kevn_last_date', new Date().toLocaleDateString('id-ID'));
+                localStorage.setItem('kevn_mode', 'normal'); 
+            }
+            
+            customToast(`Yowes masuk, ${nameInput}! 😎`, "success");
+            initApp();
+        }
+
+        function checkDailyLimit() {
+            const today = new Date().toLocaleDateString('id-ID');
+            const savedDate = localStorage.getItem('kevn_last_date');
+            
+            if (savedDate !== today) {
+                localStorage.setItem('kevn_usage_count', '0');
+                localStorage.setItem('kevn_last_date', today);
+            }
+
+            const usageCount = parseInt(localStorage.getItem('kevn_usage_count') || '0');
+            const mode = localStorage.getItem('kevn_mode') || 'normal';
+            
+            const limitText = document.getElementById('limitText');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            if(mode === 'boss') {
+                limitText.innerHTML = '<i class="fa-solid fa-infinity text-purple-400"></i> UNLIMITED';
+                limitText.classList.replace('text-red-500', 'text-white');
+                if(generateBtn) {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i> UBAH JADI PROMPT';
+                }
+                return true;
+            }
+
+            const sisa = 2 - usageCount;
+            limitText.innerText = `${sisa}/2`;
+
+            if (sisa <= 0) {
+                limitText.classList.replace('text-white', 'text-red-500');
+                if(generateBtn) {
+                    generateBtn.disabled = true;
+                    generateBtn.innerHTML = '<i class="fa-solid fa-bed"></i> JATAH ABIS (BALIK BESOK)';
+                }
+                return false;
+            }
+            
+            limitText.classList.replace('text-red-500', 'text-white');
+            if(generateBtn) {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-yellow-300"></i> UBAH JADI PROMPT';
+            }
+            return true;
+        }
+
+        function resetUpload() {
+            base64Image = "";
+            document.getElementById('imageInput').value = "";
+            document.getElementById('previewView').classList.add('hidden');
+            document.getElementById('uploadView').classList.remove('hidden');
+            document.getElementById('generateArea').classList.add('hidden');
+            document.getElementById('providerArea').classList.add('hidden');
+        }
+
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            if(!checkDailyLimit()) return customToast("Sabar ngab, jatah lo hari ini udah abis.", "error");
+
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 1024;
+                    const MAX_HEIGHT = 1024;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                    } else {
+                        if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    document.getElementById('imagePreview').src = compressedDataUrl;
+                    document.getElementById('uploadView').classList.add('hidden');
+                    document.getElementById('previewView').classList.remove('hidden');
+                    document.getElementById('generateArea').classList.remove('hidden');
+                    document.getElementById('providerArea').classList.add('hidden');
+                    
+                    base64Image = compressedDataUrl.split(',')[1];
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // FUNGSI API (Pakai Auto-Switch Model)
+        async function fetchWithRetry(payload, maxRetries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${activeKey}`;
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    if(data.error) throw new Error(data.error.message);
+                    return data;
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error; 
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function generatePrompt() {
+            document.getElementById('generateArea').classList.add('hidden');
+            document.getElementById('providerArea').classList.remove('hidden');
+            document.getElementById('resultState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            try {
+                const systemPrompt = `You are an expert AI prompt engineer. Analyze this image with extreme precision and detail. Output ONLY a highly descriptive, long, professional prompt designed for Stable Diffusion or Midjourney.
+
+                You MUST format your EXACT output like this template below. Do not add conversational text. Only output the final text.
+                
+                （masterpiece，best quality，ultra high resolution，ultra detailed，hyper realistic，8K细节，极致真实摄影，iPhone真实拍摄质感，raw mobile photography，amateur aesthetic，真实抓拍，非专业构图，自然光影，细节丰富，轻微噪点，不完美纹理）
+                [Insert composition, aspect ratio, framing in English here. e.g., vertical composition, 9:16 aspect ratio, full body framing]
+
+                [Insert highly detailed description in CHINESE here. Describe the main subject, exact pose, facial expression, skin texture, hair, clothing/accessories, action/context, mood, and environment/background in high detail. Describe realistic smartphone camera defects like noise, slight overexposure, or imperfect white balance. Write 2-3 paragraphs to be extremely descriptive.]
+
+                （不要多余人物，不要重复脸，不要变形五官，不要多手多脚，不要AI痕迹，不要CGI，不要卡通，不要动漫，不要过度锐化，不要过度饱和，不要完美对称，不要假皮肤，不要不真实光影 
+                IMAGE QUALITY (RAW STYLE)
+                - Looks like straight-out-of-camera photo (iPhone 17 Pro Max style)
+                - No bokeh
+                - No depth of field blur
+                - No skin smoothing
+                - No AI-generated look
+                - No HDR exaggeration
+                - No over-processing
+                - Natural grain and texture preserved
+
+                NEGATIVE PROMPT
+                cinematic lighting, bokeh, blur, depth of field, beauty filter, skin smoothing, airbrush skin, AI look, overprocessed, oversharpen, HDR effect, artificial lighting, glow, soft focus, fake texture, unrealistic skin 8k 4k）
+
+                FINAL NOTE
+                Maintain absolute realism and raw detail. The result must look indistinguishable from a real unedited smartphone photo with authentic lighting, texture, and proportions.`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: systemPrompt },
+                            { inlineData: { mimeType: "image/jpeg", data: base64Image } }
+                        ]
+                    }]
+                };
+
+                const data = await fetchWithRetry(payload);
+                const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text || "Gagal nge-generate nih.";
+
+                document.getElementById('promptResult').innerText = textOutput;
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('resultState').classList.remove('hidden');
+
+                let currentUsage = parseInt(localStorage.getItem('kevn_usage_count') || '0');
+                localStorage.setItem('kevn_usage_count', (currentUsage + 1).toString());
+                checkDailyLimit();
+
+            } catch (error) {
+                console.error("Error Detail:", error);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('generateArea').classList.remove('hidden'); 
+                customToast("AI nya lagi pusing, tap sekali lagi aja.", "error");
+            }
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('promptResult').innerText;
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            customToast("Prompt udah di-copy! Tinggal paste. 🚀", "success");
+        }
+
+        function customToast(msg, type = "success") {
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-blue-600' : 'bg-red-500';
+            const icon = type === 'success' ? 'fa-face-smile-wink' : 'fa-triangle-exclamation';
+            toast.className = `fixed top-4 left-1/2 notif-toast ${bg} text-white px-5 py-3.5 rounded-2xl shadow-2xl z-[999] font-bold text-[12px] tracking-wide flex items-center gap-3 border border-white/20 whitespace-nowrap`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        let secretClicks = 0;
+        let secretTimer = null;
+
+        function handleSecretClick() {
+            secretClicks++;
+            clearTimeout(secretTimer);
+            secretTimer = setTimeout(() => { secretClicks = 0; }, 1500);
+
+            if(secretClicks === 5) {
+                document.getElementById('adminPasswordInput').value = ""; 
+                const panel = document.getElementById('secretAdminPanel');
+                const authLayer = document.getElementById('adminAuthLayer');
+                const controlLayer = document.getElementById('adminControlLayer');
+                
+                panel.classList.remove('hidden');
+                authLayer.classList.remove('hidden');
+                controlLayer.classList.add('hidden');
+                
+                setTimeout(() => {
+                    panel.classList.replace('opacity-0', 'opacity-100');
+                    authLayer.classList.replace('scale-95', 'scale-100');
+                }, 10);
+                secretClicks = 0; 
+            }
+        }
+
+        function verifyAdmin() {
+            const pin = document.getElementById('adminPasswordInput').value;
+            if(pin === "1122") {
+                document.getElementById('adminAuthLayer').classList.add('hidden');
+                document.getElementById('adminControlLayer').classList.remove('hidden');
+            } else {
+                customToast("PIN Salah Bosku!", "error");
+                document.getElementById('adminPasswordInput').value = ""; 
+            }
+        }
+
+        function closeAdminPanel() {
+            const panel = document.getElementById('secretAdminPanel');
+            panel.classList.replace('opacity-100', 'opacity-0');
+            setTimeout(() => panel.classList.add('hidden'), 300);
+        }
+
+        function resetLimitLokal() {
+            localStorage.setItem('kevn_mode', 'normal'); 
+            localStorage.setItem('kevn_usage_count', '0'); 
+            checkDailyLimit();
+            customToast("Jatah kamu di-reset jadi 2 (Penuh)!", "success");
+            closeAdminPanel();
+        }
+
+        function setUnlimitedLimit() {
+            localStorage.setItem('kevn_mode', 'boss'); 
+            checkDailyLimit();
+            customToast("Mode Bos Aktif: Generate Unlimited! ⚡", "success");
+            closeAdminPanel();
+        }
+
+        function clearIdentity() {
+            localStorage.clear();
+            location.reload(); 
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
